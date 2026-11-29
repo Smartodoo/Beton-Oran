@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- Box "Alertes réappro." rendue avec la MÊME structure/classes qu'une
+         carte native du dashboard kanban (o_kanban_record > oe_kanban_card),
+         afin d'être visuellement identique aux autres cartes de l'Aperçu. -->
+    <t t-name="beton_base.ReapproKanbanRenderer" t-inherit="web.KanbanRenderer" t-inherit-mode="primary">
+        <xpath expr="//t[@t-foreach='getGroupsOrRecords()']" position="before">
+            <div t-if="!props.list.isGrouped"
+                 class="o_kanban_record o_beton_reappro_record"
+                 t-on-click="() => this.openReappro()">
+                <div t-attf-class="oe_kanban_card oe_kanban_global_click {{ reappro.count &gt; 0 ? 'oe_kanban_color_1' : '' }}">
+                    <div class="o_kanban_card_header">
+                        <div class="o_kanban_card_header_title">
+                            <div class="o_primary">
+                                <a role="button">Alertes réapprovisionnement</a>
+                            </div>
+                            <div class="o_secondary">Produits sous seuil minimum</div>
+                        </div>
+                    </div>
+                    <div class="container o_kanban_card_content">
+                        <div class="row">
+                            <div class="col-6 o_kanban_primary_left">
+                                <button class="btn btn-primary" type="button">
+                                    <span><t t-esc="reappro.count"/> À traiter</span>
+                                </button>
+                            </div>
+                            <div class="col-6 o_kanban_primary_right">
+                                <div class="row" t-if="reappro.toOrder &gt; 0">
+                                    <div class="col-12">
+                                        <a role="button"><t t-esc="formatToOrder()"/> à commander</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Vue liste -->
+    <record id="view_beton_alerte_reappro_tree" model="ir.ui.view">
+        <field name="name">beton.alerte.reappro.tree</field>
+        <field name="model">beton.alerte.reappro</field>
+        <field name="arch" type="xml">
+            <tree string="Alertes de réapprovisionnement"
+                  decoration-danger="state == 'alerte'"
+                  decoration-muted="state == 'resolu'"
+                  multi_edit="0">
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="classification_produit" optional="show"/>
+                <field name="emplacement_beton" optional="hide"/>
+                <field name="qte_disponible" sum="Total disponible"/>
+                <field name="seuil_minimum"/>
+                <field name="qte_a_commander" sum="Total à commander"/>
+                <field name="uom_id"/>
+                <field name="date_alerte"/>
+                <field name="date_resolution" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'alerte'"
+                       decoration-success="state == 'resolu'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire -->
+    <record id="view_beton_alerte_reappro_form" model="ir.ui.view">
+        <field name="name">beton.alerte.reappro.form</field>
+        <field name="model">beton.alerte.reappro</field>
+        <field name="arch" type="xml">
+            <form string="Alerte de réapprovisionnement">
+                <header>
+                    <button name="action_marquer_resolu" type="object"
+                            string="Marquer résolu" class="btn-primary"
+                            invisible="state != 'alerte'"/>
+                    <button name="action_reactiver" type="object"
+                            string="Réactiver"
+                            invisible="state != 'resolu'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="alerte,resolu"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Produit">
+                            <field name="product_tmpl_id"/>
+                            <field name="classification_produit"/>
+                            <field name="emplacement_beton"/>
+                            <field name="uom_id"/>
+                        </group>
+                        <group string="Réapprovisionnement">
+                            <field name="qte_disponible"/>
+                            <field name="seuil_minimum"/>
+                            <field name="qte_a_commander"/>
+                            <field name="date_alerte"/>
+                            <field name="date_resolution"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue recherche + filtres -->
+    <record id="view_beton_alerte_reappro_search" model="ir.ui.view">
+        <field name="name">beton.alerte.reappro.search</field>
+        <field name="model">beton.alerte.reappro</field>
+        <field name="arch" type="xml">
+            <search string="Alertes de réapprovisionnement">
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="classification_produit"/>
+                <filter name="filter_alerte" string="En alerte" domain="[('state', '=', 'alerte')]"/>
+                <filter name="filter_resolu" string="Résolu" domain="[('state', '=', 'resolu')]"/>
+                <separator/>
+                <filter name="filter_matiere" string="Matières premières"
+                        domain="[('classification_produit', '=', 'matiere_premiere')]"/>
+                <filter name="filter_a_commander" string="Quantité à commander &gt; 0"
+                        domain="[('qte_a_commander', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_date_alerte" string="Date d'alerte" date="date_alerte"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_classification" string="Classification"
+                            context="{'group_by': 'classification_produit'}"/>
+                    <filter name="group_product" string="Produit" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_emplacement" string="Emplacement"
+                            context="{'group_by': 'emplacement_beton'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_beton_alerte_reappro" model="ir.actions.act_window">
+        <field name="name">Alertes de réapprovisionnement</field>
+        <field name="res_model">beton.alerte.reappro</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_beton_alerte_reappro_search"/>
+        <field name="context">{'search_default_filter_alerte': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune alerte de réapprovisionnement</p>
+            <p>Les alertes sont créées automatiquement lorsqu'un produit atteint
+               son seuil minimum. Elles passent en « Résolu » dès que le stock est reconstitué.</p>
+        </field>
+    </record>
+
+    <!-- Menu dans l'application Inventaire -->
+    <menuitem id="menu_beton_alerte_reappro_stock"
+              name="Alertes Réappro."
+              parent="stock.menu_stock_root"
+              action="action_beton_alerte_reappro"
+              sequence="15"/>
+
+    <!-- Box "Alertes réappro." sur l'Aperçu du stock : on branche un renderer
+         kanban personnalisé (js_class) sur la vue kanban des types d'opérations. -->
+    <record id="stock_picking_type_kanban_reappro" model="ir.ui.view">
+        <field name="name">stock.picking.type.kanban.reappro</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.stock_picking_type_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="js_class">reappro_dashboard_kanban</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

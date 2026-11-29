@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="0">
+        <record id="seq_beton_alerte_reappro" model="ir.sequence">
+            <field name="name">Alerte de réapprovisionnement</field>
+            <field name="code">beton.alerte.reappro</field>
+            <field name="prefix">ALERTE/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+
+    <data noupdate="1">
+        <record id="ir_cron_sync_alertes_reappro" model="ir.cron">
+            <field name="name">Synchronisation des alertes de réapprovisionnement</field>
+            <field name="model_id" ref="model_beton_alerte_reappro"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_alertes_reappro()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="numbercall">-1</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

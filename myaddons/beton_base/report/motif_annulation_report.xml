@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Impression de l'historique d'annulation des ordres de fabrication.
+         Se lance depuis la liste "Motifs d'Annulation" (menu Imprimer) sur
+         un ou plusieurs enregistrements sélectionnés. -->
+    <record id="action_report_motif_annulation" model="ir.actions.report">
+        <field name="name">Historique d'annulation</field>
+        <field name="model">beton.motif.annulation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">beton_base.report_motif_annulation</field>
+        <field name="report_file">beton_base.report_motif_annulation</field>
+        <field name="print_report_name">'Historique_annulation'</field>
+        <field name="binding_model_id" ref="model_beton_motif_annulation"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <template id="report_motif_annulation">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 style="color:#1a3c69; border-bottom:2px solid #1a3c69;
+                               padding-bottom:8px; margin-bottom:15px;">
+                        HISTORIQUE D'ANNULATION
+                    </h2>
+
+                    <div style="margin-bottom:15px; padding:8px 12px;
+                                background:#f7fafc; border:1px solid #d0dde9;
+                                border-left:4px solid #1a3c69; border-radius:3px;
+                                font-size:12px;">
+                        <strong>Nombre d'annulations :</strong>
+                        <span t-esc="len(docs)"/>
+                        <span style="margin-left:30px;">
+                            <strong>Date d'impression :</strong>
+                            <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>
+                        </span>
+                    </div>
+
+                    <table style="width:100%; border-collapse:collapse; font-size:11px;
+                                  border:1px solid #d0dde9;">
+                        <thead>
+                            <tr style="background:#1a3c69; color:#fff;">
+                                <th style="padding:7px 8px; text-align:left;">Référence</th>
+                                <th style="padding:7px 8px; text-align:left;">Date d'annulation</th>
+                                <th style="padding:7px 8px; text-align:left;">N° OF</th>
+                                <th style="padding:7px 8px; text-align:left;">Client</th>
+                                <th style="padding:7px 8px; text-align:left;">Chantier</th>
+                                <th style="padding:7px 8px; text-align:left;">Produit</th>
+                                <th style="padding:7px 8px; text-align:right;">Qté</th>
+                                <th style="padding:7px 8px; text-align:center;">Statut avant</th>
+                                <th style="padding:7px 8px; text-align:left;">Annulé par</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="o">
+                                <tr t-att-style="'background:#f7fafc;' if o_index % 2 == 0 else ''">
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-esc="o.name"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-if="o.date_annulation"
+                                              t-esc="o.date_annulation.strftime('%d/%m/%Y %H:%M')"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-esc="o.production_name or ''"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-esc="o.client_id.name or ''"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-esc="o.chantier or ''"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-esc="o.product_id.display_name or ''"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3; text-align:right;">
+                                        <span t-esc="o.product_qty"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3; text-align:center;">
+                                        <span t-esc="o.state_avant or ''"/>
+                                    </td>
+                                    <td style="padding:6px 8px; border-bottom:1px solid #e6edf3;">
+                                        <span t-esc="o.user_id.name or ''"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- Détail des motifs -->
+                    <div style="margin-top:20px;">
+                        <t t-foreach="docs" t-as="o">
+                            <div t-if="o.motif"
+                                 style="margin-bottom:10px; padding:8px; border:1px solid #dee2e6;
+                                        border-radius:4px; background:#f8f9fa;">
+                                <strong t-esc="o.name"/>
+                                <t t-if="o.production_name"> (<span t-esc="o.production_name"/>)</t>
+                                — <strong>Motif :</strong>
+                                <span t-esc="o.motif"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

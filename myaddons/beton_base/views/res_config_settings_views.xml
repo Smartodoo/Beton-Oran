@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_beton_auto_validate" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.beton.auto.validate</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='operations_setting_container']" position="inside">
+                <setting id="beton_auto_validate_deliveries"
+                         string="Validation automatique des livraisons"
+                         help="À la confirmation d'une vente, le bon de livraison est validé automatiquement pour toute la quantité commandée.">
+                    <field name="beton_auto_validate_deliveries"/>
+                </setting>
+                <setting id="beton_auto_validate_receipts"
+                         string="Validation automatique des réceptions"
+                         help="À la confirmation d'un achat, le bon de réception est validé automatiquement pour toute la quantité commandée.">
+                    <field name="beton_auto_validate_receipts"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

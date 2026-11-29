@@ -1,0 +1,12 @@
+/* La box "Alertes réappro." réutilise les classes natives du dashboard kanban
+   (o_kanban_record / oe_kanban_card) : le style vient donc du thème standard.
+   On ne garde ici que quelques ajustements mineurs. */
+.o_kanban_dashboard .o_kanban_renderer .o_beton_reappro_record {
+    cursor: pointer;
+}
+
+/* Le contenu de notre carte n'est pas cliquable "record" standard : on garde
+   un curseur main sur toute la carte et ses liens internes. */
+.o_beton_reappro_record .o_kanban_card_content a[role="button"] {
+    cursor: pointer;
+}
