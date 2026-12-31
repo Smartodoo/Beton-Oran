@@ -13,6 +13,8 @@ class BetonCoutRevient(models.Model):
         'beton.cout.matiere.ligne',
         'cout_revient_id',
         string="Coûts matières premières",
+        compute='_compute_matiere_ligne_ids',
+        store=True,
     )
     cout_matieres = fields.Float(
         string="Total matières premières",
@@ -69,18 +71,18 @@ class BetonCoutRevient(models.Model):
             else:
                 rec.marge_brute = 0.0
 
-    @api.onchange('formule_beton_id')
-    def _onchange_formule_beton_id(self):
-        self.matiere_ligne_ids = [(5, 0, 0)]
-        if self.formule_beton_id:
-            lines = []
-            for line in self.formule_beton_id.bom_line_ids:
-                lines.append((0, 0, {
-                    'product_id': line.product_id.id,
-                    'quantite': line.product_qty,
-                    'cout_unitaire': line.product_id.standard_price,
-                }))
-            self.matiere_ligne_ids = lines
+    @api.depends('formule_beton_id')
+    def _compute_matiere_ligne_ids(self):
+        """Lignes de la formule, au coût du jour.
+
+        Calculées par le serveur : le tableau est en lecture seule à l'écran, et le
+        navigateur n'envoie pas les champs en lecture seule à l'enregistrement."""
+        for rec in self:
+            rec.matiere_ligne_ids = [(5, 0, 0)] + [(0, 0, {
+                'product_id': line.product_id.id,
+                'quantite': line.product_qty,
+                'cout_unitaire': line.product_id.standard_price,
+            }) for line in rec.formule_beton_id.bom_line_ids]
 
 
 class BetonCoutMatiereLigne(models.Model):
